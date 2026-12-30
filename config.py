@@ -1,64 +1,28 @@
 """
 config.py
-Centralized loading of environment variables from .env
+Compatibility configuration shim for Soranin v2.0.
+Add optional proxies to PROXIES_LIST here or via SORANIN_PROXIES in .env.
+All secrets and runtime settings are managed by soranin.infrastructure.config.Settings.
 """
-import os
-from dotenv import load_dotenv
 
-# Load variables from .env
-load_dotenv()
+from __future__ import annotations
 
-# API Keys
-HIBP_API_KEY = os.getenv("HIBP_API_KEY")
-INTELX_API_KEY = os.getenv("INTELX_API_KEY")
-SERPAPI_KEY = os.getenv("SERPAPI_KEY")
-NUMVERIFY_KEY = os.getenv("NUMVERIFY_KEY")
-SOCIAL_SEARCHER_KEY = os.getenv("SOCIAL_SEARCHER_KEY")
-DEHASHED_KEY = os.getenv("DEHASHED_KEY")
-DEHASHED_EMAIL = os.getenv("DEHASHED_EMAIL")
+from soranin.infrastructure.config.settings import DEFAULT_USER_AGENTS, Settings
 
-# General Configuration
-RESULTS_FOLDER = "Results"
-USER_AGENTS = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
-    "Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/121.0",
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0",
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-    "Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
-    "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-]
-
-# ============================================
-# PROXY CONFIGURATION
-# ============================================
-# List of proxies in format: protocol://user:password@host:port
+# Optional proxy list in format: protocol://user:password@host:port
 # Examples:
-#   - "http://proxy1.example.com:8080"
-#   - "http://user:pass@proxy2.example.com:3128"
-#   - "socks5://user:pass@proxy3.example.com:1080"
+#   "http://proxy1.example.com:8080"
+#   "socks5://user:pass@proxy2.example.com:1080"
+PROXIES_LIST: list[str] = []
 
-PROXIES_LIST = [
-    # Add your proxies here (one per line)
-    # "http://user:pass@proxy1.example.com:8080",
-    # "http://user:pass@proxy2.example.com:8080",
-    # "socks5://user:pass@proxy3.example.com:1080",
-]
-
-# If no proxies are configured, use a direct connection
+USER_AGENTS: list[str] = list(DEFAULT_USER_AGENTS)
+RESULTS_FOLDER = "Results"
 USE_PROXIES = len(PROXIES_LIST) > 0
 
-def get_user_agent():
-    """Returns a random User-Agent from the list."""
-    import random
-    return random.choice(USER_AGENTS)
 
-def validate_environment():
-    """Validates that at least the critical APIs are configured."""
-    warnings = []
-    if not HIBP_API_KEY:
-        warnings.append("HIBP_API_KEY not configured")
-    if not SERPAPI_KEY:
-        warnings.append("SERPAPI_KEY not configured (Google Dorks will not work)")
-    return warnings
+def load_settings() -> Settings:
+    """Load typed Settings merging .env variables and local PROXIES_LIST."""
+    return Settings.from_env(extra_proxies=tuple(PROXIES_LIST))
 
+
+__all__ = ["PROXIES_LIST", "RESULTS_FOLDER", "USER_AGENTS", "USE_PROXIES", "load_settings"]

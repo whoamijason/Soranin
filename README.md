@@ -1,157 +1,127 @@
-# 
+#
 
 <div align="center">
 
 <img src="img/logo.png" alt="logo" width="800" height="auto" />
 
-<h1>Soranin</h1>
+<h1>Soranin v2.0</h1>
 
-**OSINT-Framework** — Identity Tracking, Data Breach Hunting & OSINT
+**Clean Architecture OSINT Framework** — Email (Gmail-focused) & Phone Number Intelligence
 
 <br/>
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
-
 
 </div>
 <br/>
 
-Soranin is an advanced Open-Source Intelligence (OSINT) framework designed to automate and centralize digital investigations for email addresses and phone numbers.
+Soranin is a modular Open-Source Intelligence (OSINT) framework built with **Clean Architecture (Ports & Adapters)** to automate, correlate, and export digital investigations for **email addresses (with specialized Gmail / Google Workspace intelligence)** and **phone numbers**.
 
-The tool asynchronously runs multiple modules that query various databases and web platforms to uncover social media presence, telecom carrier information, public web mentions, and potential data leaks (security breaches). It also includes an automatic saving system that cleanly exports the results of each investigation into a local folder named `Results`.
+Unlike v1, **Soranin v2.0 works completely out of the box with ZERO paid API keys** by combining offline numbering/canonicalization analysis, public protocols (DNS/MX/PGP/WKD), zero-key breach & infostealer intelligence, concurrent execution, local SQLite TTL caching, and a cascading search backend — while still supporting optional freemium/paid API enrichments when configured.
 
-<div align="center">
+---
 
+## Key Improvements in v2.0
 
+- **Zero-Key First Design:** Full value on first run without `HIBP_API_KEY`, `SERPAPI_KEY`, or `NUMVERIFY_KEY`.
+- **Gmail & Google Workspace Intelligence:** Gmail dot/`+tag`/`@googlemail.com` canonicalization, automatic Google Workspace MX detection, public Google Calendar ICS checks, and controlled username pivoting for non-generic local-parts.
+- **Offline Phone Foundation (`phonenumbers`):** Replaces mandatory `NumVerify` dependency to validate E.164 numbers, detect country ISO, calling code, national number, line type, timezones, original allocated carrier, and multi-format search variants — unlocking `Ignorant` and regional dorks offline.
+- **Zero False Positives:** Replaced broken `wa.me` HTTP 200 scraping with an explicit assisted manual check link (`MANUAL_CHECK`) and hardened `t.me/+<E164>` DOM parsing.
+- **Parallel & Resilient Engine:** Concurrent `asyncio` execution with per-provider timeouts, `tenacity` retries with exponential backoff + jitter, unified `PROXIES_LIST` forwarding (including `Holehe` & `Ignorant`), TLS credential guard, and local SQLite TTL caching.
+- **Explicit Status & Confidence:** Every provider reports `FOUND`, `NOT_FOUND`, `RATE_LIMITED`, `SKIPPED_NO_CONFIG`, `MANUAL_CHECK`, or `ERROR`, paired with `HIGH` / `MEDIUM` / `LOW` confidence ratings.
+- **TUI + Headless CLI & 4 Report Formats:** Interactive `curses` TUI plus scriptable CLI exporting unified `report.json` (schema v2.0), `report.csv`, `report.txt`, and `report.md`.
+
+---
+
+## Sources Overview (By Dependency Tier)
+
+### Email / Gmail Providers
+
+| Tier | Provider | Capabilities |
+| :--- | :--- | :--- |
+| **Offline** | **Offline Email & Gmail Analysis** | Canonicalizes Gmail/Googlemail aliases (dots, `+tag`), checks 240+ disposable domains, derives variants & pivot candidates offline. |
+| **Free (Protocol)** | **DNS / MX / SPF / DMARC** | Validates mail infrastructure, disposable domain check (240+ domains), detects Google Workspace custom domains. |
+| **Free (Zero-Key)** | **XposedOrNot** | Public data breach lookup (default free alternative to HIBP). |
+| **Free (Zero-Key)** | **Hudson Rock (Cavalier)** | Infostealer malware log detection (date, stealer family, affected services count). |
+| **Free (Zero-Key)** | **LeakCheck Public** | Public breach sources and exposed field classes (never stores plaintext passwords). |
+| **Free (Zero-Key)** | **Gravatar (SHA-256 + MD5)** | Profile display name, avatar, bio, location, linked accounts, and username pivots. |
+| **Free (Zero-Key)** | **PGP Keyservers & WKD** | Queries `keys.openpgp.org`, Ubuntu HKP, and domain WKD for published keys and UIDs. |
+| **Free (Zero-Key)** | **GitHub (Users & Commits)** | Profiles, avatars, commit author names, and repos (optional `GITHUB_TOKEN` lifts limit to 5,000 req/h). |
+| **Free (Zero-Key)** | **Google Calendar (Public ICS)** | Checks public ICS feeds on Gmail & Google Workspace addresses for timezone and event counts. |
+| **Free (Zero-Key)** | **Holehe (120+ Sites)** | Account registration checks preserving `emailRecovery`, partial `phoneNumber`, `others`, and rate-limit telemetry. |
+| **Free (Zero-Key)** | **Username Pivot (Phase 2)** | Checks curated developer/public platforms on corroborated handles (`MEDIUM`) or non-generic Gmail local-parts (`LOW`). |
+| **Free Cascade** | **Web Dorks (Email)** | Runs dorks across `SearXNG` → `ddgs` (zero-key) → `Serper` → `SerpApi`. |
+| **Freemium (Optional)** | **EmailRep.io / IntelX** | Optional reputation and leak/paste search (`EMAILREP_API_KEY`, `INTELX_API_KEY`). |
+| **Paid (Optional)** | **Have I Been Pwned** | Optional HIBP v3 breach catalog (`HIBP_API_KEY`). |
+
+### Phone Number Providers
+
+| Tier | Provider | Capabilities |
+| :--- | :--- | :--- |
+| **Offline** | **libphonenumber (`phonenumbers`)** | Country ISO, calling code, national number, line type, region, timezones, search variants, and original carrier (caveat: does not reflect live portability). |
+| **Offline** | **WhatsApp (Assisted Link)** | Generates official `https://wa.me/<digits>` manual check link without HTTP 200 false positives. |
+| **Free (Zero-Key)** | **Ignorant (Fixed + Proxies)** | Platform registration checks using offline calling code + national number + `PROXIES_LIST`. |
+| **Free (Zero-Key)** | **Telegram (Public Strict)** | Strictly parses `https://t.me/+<E164>` profile cards (display name, `@handle`, avatar). |
+| **Free Cascade** | **Web Dorks (Phone Variants)** | Searches multi-format phone variants across social sites, documents, and regional directories. |
+| **Free Cascade** | **Spam & Caller Reputation** | Queries public crowdsourced spam directories (Tellows, Listaspam, WhoCalledMe, etc.) labeled `LOW` confidence. |
+| **Freemium (Optional)** | **Veriphone / NumLookupAPI / NumVerify** | Optional carrier & VoIP APIs over HTTPS (`VERIPHONE_API_KEY`, `NUMLOOKUP_API_KEY`, `NUMVERIFY_KEY`). |
+
+---
 
 ## Installation
 
-</div>
+```bash
+python3 -m venv venv
+venv/bin/pip install -e ".[dev]"
+```
 
-To use Soranin, Python must be installed on your system.
-
-Open your terminal and run the following exact command to install all required dependencies:
+Optional `.env` configuration (copy `.env.example` to `.env` and fill in only the optional services you want):
 
 ```bash
-pip install python-dotenv aiohttp trio httpx holehe git+https://github.com/megadose/ignorant.git
-
-```
-<div align="center">
-
-
-## Configuring the `.env` File (APIs)
-
-</div>
-
-Soranin enhances its searches using several external APIs that gather structured information from different sources. For these integrations to work, you must create a file named `.env` in the project root directory.
-
-Copy and paste the following exact template into your `.env` file:
-
-```text
-# ============================================
-# OSINT-Framework - API Configuration
-# ============================================
-# Get your API Keys from the corresponding services
-
-# Have I Been Pwned (https://haveibeenpwned.com/API/Key)
-HIBP_API_KEY=
-
-# IntelX (https://intelx.io/signup)
-INTELX_API_KEY=
-
-# SerpApi - Google Dorks (https://serpapi.com/)
-SERPAPI_KEY=
-
-# NumVerify - Phone validation (https://numverify.com/)
-NUMVERIFY_KEY=
-
-# Social Searcher (https://www.social-searcher.com/)
-SOCIAL_SEARCHER_KEY=
-
-# Dehashed (https://www.dehashed.com/) - Optional
-DEHASHED_KEY=
-DEHASHED_EMAIL=
-
+cp .env.example .env
 ```
 
-<div align="center">
+Proxies can be configured either via `SORANIN_PROXIES` in `.env` (comma-separated) or in `PROXIES_LIST` inside `config.py`.
 
-## API Overview (Pricing and Purpose)
-
-</div>
-
-Below is a breakdown of each API used in Soranin, its purpose, and its pricing model:
-
-- Have I Been Pwned: Searches the target email address across a broad catalog of data breaches and leaks. (Paid).
-
-- IntelX: Searches for email address mentions on the Dark Web and Pastebins. (Has a free tier that the tool automatically detects and uses as a fallback if the API Key is not premium, in addition to the paid tier).
-
-- SerpApi: Automates advanced Google searches (known as Google Dorks) for both email addresses and phone numbers, efficiently limiting and parsing organic results. (Has a free monthly tier).
-
-- NumVerify: Validates phone numbers to retrieve essential details such as country, network carrier, and whether the number belongs to a virtual line (VoIP) or temporary line. (Has a free tier).
-
-- Social Searcher: Scans social networks and the public web to locate specific mentions of the entered phone number. (Has a free tier).
-
-- Dehashed: Alternative fallback engine to locate email addresses in compromised databases. (Paid / Optional).
-
-> Important note: Soranin also integrates other powerful free modules that do not require an API Key.
-> - These include Gravatar, public WhatsApp and Telegram contact checks, and the Holehe and Ignorant libraries.
-> - Holehe checks for accounts linked to an email address across more than 120 websites, while Ignorant does the same on social platforms (such as Instagram, Amazon, etc.) using the phone number.
-
-<div align="center">
-
-
-## Proxy Configuration (`config.py`)
-
-</div>
-
-To maximize data collection effectiveness, Soranin supports using Proxies. This helps prevent rate-limiting blocks on queried platforms. It is especially useful and recommended when running the comprehensive Holehe (for emails) and Ignorant (for phone numbers) modules.
-
-To configure them:
-
-- Open `config.py` in your text editor.
-
-- Locate the list named `PROXIES_LIST`.
-
-- Add your proxies, one per line, strictly following this string format: `"protocol://user:password@host:port"`.
-
-Valid configuration examples:
-
-- `"http://proxy1.example.com:8080"`
-
-- `"socks5://user:pass@proxy2.example.com:1080"`
-
-> If the proxy list is empty, Soranin will use its default direct connection.
-
-<div align="center">
-
+---
 
 ## Usage
 
-</div>
-
-To start the program, navigate to the project root and run in your terminal:
+### Interactive TUI
 
 ```bash
-python main.py
+venv/bin/python main.py
 ```
 
-Upon startup, you will be greeted by the interactive main menu interface. To navigate between options (`Email Address OSINT` or `Phone Number OSINT`), use the arrow keys (up/down), press the `SPACE` key to select an option, or press `Q` to exit the application.
+### Headless CLI
 
-Input format rules for searches:
+```bash
+# Inspect registered providers and active search backends
+venv/bin/python main.py providers
 
-- Emails: Must follow valid email address syntax. The system applies strict validation and will also warn you if it detects a disposable or temporary email domain (such as tempmail or yopmail).
+# Investigate an email / Gmail (zero-key free mode)
+venv/bin/python main.py email "j.doe+shop@gmail.com" --free-only
 
-- Phone numbers: Must be entered using the international E.164 standard. This means the number must include its country code preceded by a plus sign (`+`). For example: `+34666777888` or `+15551234567`. If you omit the country code and `+` sign, Soranin will attempt to normalize it automatically.
+# Investigate a phone number (offline numbering analysis only)
+venv/bin/python main.py phone "+34666777888" --offline-only
 
-<div align="center">
+# Output structured JSON to stdout without saving files
+venv/bin/python main.py email "user@gmail.com" --free-only --no-dorks --json-stdout --no-save
+```
+
+Available CLI flags: `--offline-only`, `--free-only`, `--no-dorks`, `--no-pivot`, `--no-cache`, `--no-save`, `--json-stdout`, `--output-dir <path>`, `--timeout <sec>`.
+
+---
+
+## Reports
+
+Each investigation creates `Results/<sanitized_target>_<YYYY-MM-DD_HH-MM-SS>/` containing:
+- `report.json` — Normalized v2.0 schema with `target_metadata`, `correlated_profile`, and per-provider status/findings.
+- `report.csv` — Flattened tabular export with provider, tier, status, category, confidence, value, details, and caveats.
+- `report.txt` — Clean ANSI-free structured log.
+- `report.md` — Executive Markdown report with provider status matrix and correlated findings.
+
+---
 
 
-## Results
-
-</div>
-
-During execution, Soranin displays real-time investigation progress and findings directly in the terminal window.
-
-To conveniently preserve collected information, the tool uses an internal system (Dual Logger). Alongside terminal output, it automatically generates and saves a complete plain-text report in `.txt` format inside the `Results` folder. This file is processed and cleaned to remove terminal color codes (ANSI escape sequences), leaving an organized, readable log with exact timestamps for later analysis.

@@ -1,6 +1,11 @@
 # ============================================
 # Security & Environment Secrets
 # ============================================
+text
+AGENTS.md
+GEMINI.md
+.agents/
+skills-lock.json
 .env
 .env.*
 !.env.example
@@ -9,17 +14,26 @@
 *.key
 *.p12
 *.pfx
+*.session
+*.session-journal
+cookies.json
+credentials.json
 proxies.txt
 proxies.json
 
 # ============================================
-# OSINT Investigation Output & Logs
+# OSINT Investigation Output, Caches & Logs
 # ============================================
 Results/
 results/
 logs/
 *.log
-
+.soranin_cache/
+*.db
+*.sqlite
+*.sqlite3
+cov_annotate/
+test/
 # ============================================
 # Python Bytecode & Caches
 # ============================================
