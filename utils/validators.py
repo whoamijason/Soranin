@@ -1,109 +1,109 @@
 """
 utils/validators.py
-Funciones de validación y sanitización de entradas.
+Input validation and sanitization functions.
 """
 import re
 
 
-def validar_email(email: str) -> bool:
+def validate_email(email: str) -> bool:
     """
-    Valida un correo electrónico usando regex estricto.
+    Validates an email address using a strict regex.
     
     Args:
-        email: Cadena a validar
+        email: String to validate
         
     Returns:
-        True si el email es válido, False en caso contrario
+        True if the email is valid, False otherwise
     """
     if not email or not isinstance(email, str):
         return False
     
     email = email.strip().lower()
     
-    # Regex estricto según RFC 5322 simplificado
-    patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    # Strict simplified RFC 5322 regex
+    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
     
-    if not re.match(patron, email):
+    if not re.match(pattern, email):
         return False
     
-    # Validación adicional: no permitir dominios de descarte conocidos
-    dominios_descarte = [
+    # Additional validation: warn on known disposable email domains
+    disposable_domains = [
         'tempmail.com', 'throwaway.email', 'guerrillamail.com',
         'mailinator.com', 'yopmail.com', '10minutemail.com'
     ]
-    dominio = email.split('@')[1]
-    if dominio in dominios_descarte:
-        print(f"[!] ADVERTENCIA: Dominio de correo temporal detectado: {dominio}")
+    domain = email.split('@')[1]
+    if domain in disposable_domains:
+        print(f"[!] WARNING: Disposable email domain detected: {domain}")
     
     return True
 
 
-def validar_telefono_e164(telefono: str) -> bool:
+def validate_phone_e164(phone: str) -> bool:
     """
-    Valida un número telefónico en formato E.164.
-    Formato: +[código país 1-3 dígitos][número 6-14 dígitos]
+    Validates a phone number in E.164 format.
+    Format: +[country code 1-3 digits][number 6-14 digits]
     
     Args:
-        telefono: Cadena a validar
+        phone: String to validate
         
     Returns:
-        True si el teléfono es válido en formato E.164, False en caso contrario
+        True if the phone number is valid in E.164 format, False otherwise
     """
-    if not telefono or not isinstance(telefono, str):
+    if not phone or not isinstance(phone, str):
         return False
     
-    telefono = telefono.strip()
+    phone = phone.strip()
     
-    # Regex para formato E.164 estricto
-    patron = r'^\+[1-9]\d{6,14}$'
+    # Regex for strict E.164 format
+    pattern = r'^\+[1-9]\d{6,14}$'
     
-    if not re.match(patron, telefono):
+    if not re.match(pattern, phone):
         return False
     
     return True
 
 
-def normalizar_telefono(telefono: str) -> str:
+def normalize_phone(phone: str) -> str:
     """
-    Intenta normalizar un teléfono a formato E.164.
+    Attempts to normalize a phone number to E.164 format.
     
     Args:
-        telefono: Número en cualquier formato
+        phone: Number in any format
         
     Returns:
-        Número en formato E.164 o cadena vacía si no se pudo normalizar
+        Number in E.164 format or empty string if it could not be normalized
     """
-    if not telefono:
+    if not phone:
         return ""
     
-    # Eliminar caracteres no numéricos excepto el +
-    limpio = re.sub(r'[^\d+]', '', telefono)
+    # Remove non-numeric characters except +
+    cleaned = re.sub(r'[^\d+]', '', phone)
     
-    # Si no empieza con +, asumir que falta el código de país
-    if not limpio.startswith('+'):
-        if limpio.startswith('00'):
-            limpio = '+' + limpio[2:]
+    # If it does not start with +, assume the country code prefix is missing
+    if not cleaned.startswith('+'):
+        if cleaned.startswith('00'):
+            cleaned = '+' + cleaned[2:]
         else:
-            # Asumir +34 (España) por defecto si no hay código
-            # En producción se debería pedir al usuario
-            limpio = '+' + limpio
+            # Default behavior when no '+' prefix is present
+            # In production the user should be prompted for the country code
+            cleaned = '+' + cleaned
     
-    return limpio if validar_telefono_e164(limpio) else ""
+    return cleaned if validate_phone_e164(cleaned) else ""
 
 
-def sanitizar_texto(texto: str) -> str:
+def sanitize_text(text: str) -> str:
     """
-    Sanitiza un texto para evitar inyecciones o caracteres problemáticos.
+    Sanitizes text to avoid injections or problematic characters.
     
     Args:
-        texto: Cadena a sanitizar
+        text: String to sanitize
         
     Returns:
-        Cadena sanitizada
+        Sanitized string
     """
-    if not texto:
+    if not text:
         return ""
-    # Eliminar caracteres de control y saltos de línea
-    texto = re.sub(r'[\x00-\x1F\x7F-\x9F]', '', texto)
-    # Limitar longitud para evitar problemas
-    return texto[:200].strip()
+    # Remove control characters and line breaks
+    text = re.sub(r'[\x00-\x1F\x7F-\x9F]', '', text)
+    # Limit length to avoid issues
+    return text[:200].strip()

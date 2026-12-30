@@ -6,7 +6,7 @@
 
 <h1>Soranin</h1>
 
-**OSINT-Framework** — Rastreo de Identidades, Data Breach Hunting & OSINT
+**OSINT-Framework** — Identity Tracking, Data Breach Hunting & OSINT
 
 <br/>
 
@@ -17,21 +17,21 @@
 </div>
 <br/>
 
-Soranin es un framework de Inteligencia de Fuentes Abiertas (OSINT) avanzado, diseñado para automatizar y centralizar investigaciones digitales sobre correos electrónicos y números de teléfono.
+Soranin is an advanced Open-Source Intelligence (OSINT) framework designed to automate and centralize digital investigations for email addresses and phone numbers.
 
-La herramienta ejecuta de forma asíncrona múltiples módulos que consultan diversas bases de datos y plataformas web para descubrir presencia en redes sociales, información de operadores telefónicos, menciones públicas en la web y posibles filtraciones de datos (brechas de seguridad). Además, incluye un sistema automático de guardado que exporta de manera limpia los resultados de cada investigación a una carpeta local llamada Resultados.
+The tool asynchronously runs multiple modules that query various databases and web platforms to uncover social media presence, telecom carrier information, public web mentions, and potential data leaks (security breaches). It also includes an automatic saving system that cleanly exports the results of each investigation into a local folder named `Results`.
 
 <div align="center">
 
 
 
-## Instalación
+## Installation
 
 </div>
 
-Para utilizar Soranin, es requisito indispensable tener Python instalado en tu sistema.
+To use Soranin, Python must be installed on your system.
 
-Abre tu terminal y ejecuta el siguiente comando exacto para instalar todas las dependencias necesarias:
+Open your terminal and run the following exact command to install all required dependencies:
 
 ```bash
 pip install python-dotenv aiohttp trio httpx holehe git+https://github.com/megadose/ignorant.git
@@ -40,19 +40,19 @@ pip install python-dotenv aiohttp trio httpx holehe git+https://github.com/megad
 <div align="center">
 
 
-## Configuración del Archivo `.env` (APIs)
+## Configuring the `.env` File (APIs)
 
 </div>
 
-Soranin potencia sus búsquedas utilizando diversas APIs externas que recolectan información estructurada de diferentes fuentes. Para que estas integraciones funcionen, el usuario debe crear un archivo llamado `.env` en el directorio raíz del proyecto.
+Soranin enhances its searches using several external APIs that gather structured information from different sources. For these integrations to work, you must create a file named `.env` in the project root directory.
 
-Copia y pega exactamente la siguiente plantilla en tu archivo `.env`:
+Copy and paste the following exact template into your `.env` file:
 
 ```text
 # ============================================
-# OSINT-Framework - Configuración de APIs
+# OSINT-Framework - API Configuration
 # ============================================
-# Obtén tus API Keys en los servicios correspondientes
+# Get your API Keys from the corresponding services
 
 # Have I Been Pwned (https://haveibeenpwned.com/API/Key)
 HIBP_API_KEY=
@@ -63,13 +63,13 @@ INTELX_API_KEY=
 # SerpApi - Google Dorks (https://serpapi.com/)
 SERPAPI_KEY=
 
-# NumVerify - Validación de teléfonos (https://numverify.com/)
+# NumVerify - Phone validation (https://numverify.com/)
 NUMVERIFY_KEY=
 
 # Social Searcher (https://www.social-searcher.com/)
 SOCIAL_SEARCHER_KEY=
 
-# Dehashed (https://www.dehashed.com/) - Opcional
+# Dehashed (https://www.dehashed.com/) - Optional
 DEHASHED_KEY=
 DEHASHED_EMAIL=
 
@@ -77,81 +77,81 @@ DEHASHED_EMAIL=
 
 <div align="center">
 
-## Explicación de las APIs (Costos y Utilidad)
+## API Overview (Pricing and Purpose)
 
 </div>
 
-A continuación, se detalla el uso de cada API dentro del entorno de Soranin, su propósito y su modelo de costos:
+Below is a breakdown of each API used in Soranin, its purpose, and its pricing model:
 
-- Have I Been Pwned: Busca el correo electrónico analizado en un amplio catálogo de filtraciones y brechas de bases de datos. (De pago).
+- Have I Been Pwned: Searches the target email address across a broad catalog of data breaches and leaks. (Paid).
 
-- IntelX: Realiza búsquedas de menciones del correo electrónico en la Dark Web y en Pastebins. (Tiene una capa gratuita que la herramienta detecta y usa automáticamente como respaldo si la API Key no es premium, además de la capa de pago).
+- IntelX: Searches for email address mentions on the Dark Web and Pastebins. (Has a free tier that the tool automatically detects and uses as a fallback if the API Key is not premium, in addition to the paid tier).
 
-- SerpApi: Automatiza ejecuciones de búsquedas avanzadas en Google (conocidas como Google Dorks) tanto para correos electrónicos como para números de teléfono, limitando y analizando los resultados orgánicos de manera eficiente. (Tiene capa gratuita mensual).
+- SerpApi: Automates advanced Google searches (known as Google Dorks) for both email addresses and phone numbers, efficiently limiting and parsing organic results. (Has a free monthly tier).
 
-- NumVerify: Encargada de validar números de teléfono para obtener datos esenciales como el país, el operador de red y detectar si se trata de un número de línea virtual (VoIP) o temporal. (Tiene capa gratuita).
+- NumVerify: Validates phone numbers to retrieve essential details such as country, network carrier, and whether the number belongs to a virtual line (VoIP) or temporary line. (Has a free tier).
 
-- Social Searcher: Realiza un rastreo en redes sociales y la web pública para localizar menciones específicas del número de teléfono ingresado. (Tiene capa gratuita).
+- Social Searcher: Scans social networks and the public web to locate specific mentions of the entered phone number. (Has a free tier).
 
-- Dehashed: Motor alternativo y de respaldo para localizar los correos electrónicos dentro de bases de datos hackeadas. (De pago / Opcional).
+- Dehashed: Alternative fallback engine to locate email addresses in compromised databases. (Paid / Optional).
 
-> Nota importante: Soranin utiliza de manera integral otros potentes módulos gratuitos que no requieren API Key. 
-> - Entre ellos están Gravatar, consultas públicas de contactos a WhatsApp y Telegram, y las librerías Holehe e Ignorant.
-> - Holehe verifica la existencia de cuentas vinculadas a un email en más de 120 sitios web, mientras que Ignorant hace lo propio en redes sociales (como Instagram, Amazon, etc.) utilizando el número telefónico. 
+> Important note: Soranin also integrates other powerful free modules that do not require an API Key.
+> - These include Gravatar, public WhatsApp and Telegram contact checks, and the Holehe and Ignorant libraries.
+> - Holehe checks for accounts linked to an email address across more than 120 websites, while Ignorant does the same on social platforms (such as Instagram, Amazon, etc.) using the phone number.
 
 <div align="center">
 
 
-## Configuración de Proxies (Archivo `config.py`)
+## Proxy Configuration (`config.py`)
 
 </div>
 
-Para maximizar la efectividad en la recolección de datos, Soranin permite el uso de Proxies. Esto ayuda a prevenir el bloqueo por límite de peticiones (Rate Limiting) en las plataformas consultadas. Es una característica especialmente útil y recomendada al utilizar los exhaustivos módulos de Holehe (para emails) e Ignorant (para teléfonos).
+To maximize data collection effectiveness, Soranin supports using Proxies. This helps prevent rate-limiting blocks on queried platforms. It is especially useful and recommended when running the comprehensive Holehe (for emails) and Ignorant (for phone numbers) modules.
 
-Para configurarlos:
+To configure them:
 
-- Abre el archivo `config.py` en tu editor de texto.
+- Open `config.py` in your text editor.
 
-- Localiza la lista denominada `PROXIES_LIST`.
+- Locate the list named `PROXIES_LIST`.
 
-- Añade tus proxies, uno por línea, siguiendo obligatoriamente este formato de cadena: `"protocolo://usuario:password@host:puerto"`.
+- Add your proxies, one per line, strictly following this string format: `"protocol://user:password@host:port"`.
 
-Ejemplos de configuración válidos:
+Valid configuration examples:
 
 - `"http://proxy1.example.com:8080"`
 
 - `"socks5://user:pass@proxy2.example.com:1080"`
 
-> Si la lista de proxies está vacía, Soranin utilizará su conexión directa predeterminada.
+> If the proxy list is empty, Soranin will use its default direct connection.
 
 <div align="center">
 
 
-## Uso de la Herramienta
+## Usage
 
 </div>
 
-Para iniciar el programa, sitúate en la raíz del proyecto y ejecuta en tu terminal:
+To start the program, navigate to the project root and run in your terminal:
 
 ```bash
 python main.py
 ```
 
-Al iniciarse, serás recibido por la interfaz de usuario interactiva del menú principal. Para navegar entre las opciones (OSINT a Correos Electrónicos u OSINT a Números Telefónicos), utiliza las flechas de dirección (arriba/abajo), presiona la tecla ESPACIO para seleccionar una opción, o presiona Q para salir de la aplicación.
+Upon startup, you will be greeted by the interactive main menu interface. To navigate between options (`Email Address OSINT` or `Phone Number OSINT`), use the arrow keys (up/down), press the `SPACE` key to select an option, or press `Q` to exit the application.
 
-Reglas de formato para las búsquedas:
+Input format rules for searches:
 
-- Emails: Deben poseer una sintaxis de correo electrónico válida. El sistema cuenta con validación estricta y, además, te advertirá si detecta que estás investigando un dominio de correo desechable o temporal (como tempmail o yopmail).
+- Emails: Must follow valid email address syntax. The system applies strict validation and will also warn you if it detects a disposable or temporary email domain (such as tempmail or yopmail).
 
-- Teléfonos: Deben ser ingresados utilizando el estándar internacional E.164. Esto significa que el número debe incluir su respectivo código de país precedido por un signo más (`+`). Por ejemplo: `+34666777888` o `+15551234567`. Si omites el código de país y el signo `+`, Soranin intentará deducirlo y normalizarlo de forma automática.
+- Phone numbers: Must be entered using the international E.164 standard. This means the number must include its country code preceded by a plus sign (`+`). For example: `+34666777888` or `+15551234567`. If you omit the country code and `+` sign, Soranin will attempt to normalize it automatically.
 
 <div align="center">
 
 
-## Resultados
+## Results
 
 </div>
 
-Durante el proceso, Soranin te mostrará el avance y los descubrimientos de la investigación en tiempo real directamente en la pantalla de la terminal.
+During execution, Soranin displays real-time investigation progress and findings directly in the terminal window.
 
-Para preservar la información recolectada de forma cómoda, la herramienta utiliza un sistema interno (Dual Logger). Esto significa que, paralelamente a la visualización, se generará y guardará de manera automática un informe de texto completo en formato `.txt` dentro de la carpeta `Resultados`. Este archivo es procesado y limpiado para asegurar que no posea códigos extraños de colores de la terminal (códigos ANSI), dejando un registro organizado, legible y con marcas de tiempo exactas para un posterior análisis.
+To conveniently preserve collected information, the tool uses an internal system (Dual Logger). Alongside terminal output, it automatically generates and saves a complete plain-text report in `.txt` format inside the `Results` folder. This file is processed and cleaned to remove terminal color codes (ANSI escape sequences), leaving an organized, readable log with exact timestamps for later analysis.

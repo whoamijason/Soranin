@@ -1,7 +1,7 @@
 # utils/colors.py
 """
 utils/colors.py
-Códigos de escape ANSI para dar formato y color a la salida en terminal.
+ANSI escape codes for formatting and coloring terminal output.
 """
 
 GREEN = "\033[92m"
@@ -12,7 +12,7 @@ MAGENTA = "\033[95m"
 BOLD = "\033[1m"
 RESET = "\033[0m"
 
-# Prefijos estandarizados y coloreados
+# Standardized colored prefixes
 INFO = f"{CYAN}[*]{RESET} "
 SUCCESS = f"{GREEN}[+]{RESET} "
 FAILURE = f"{RED}[-]{RESET} "

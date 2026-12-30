@@ -48,14 +48,14 @@ async def _fetch(session, url, method="GET", headers=None, data=None, params=Non
             return {"status": 0, "error": str(e)}
 
 
-async def validar_numverify(telefono: str, session: aiohttp.ClientSession):
+async def validate_numverify(phone: str, session: aiohttp.ClientSession):
     if not NUMVERIFY_KEY:
-        print("\n[!] API Key de NumVerify no encontrada, omitiendo módulo...")
+        print("\n[!] NumVerify API Key not found, skipping module...")
         return {}
     
-    print(f"\n[*] Validando con NumVerify: {telefono}")
+    print(f"\n[*] Validating with NumVerify: {phone}")
     url = "http://apilayer.net/api/validate"
-    params = {"access_key": NUMVERIFY_KEY, "number": telefono, "country_code": "", "format": 1}
+    params = {"access_key": NUMVERIFY_KEY, "number": phone, "country_code": "", "format": 1}
     headers = {"User-Agent": get_user_agent()}
     
     response = await _fetch(session, url, headers=headers, params=params)
@@ -64,61 +64,61 @@ async def validar_numverify(telefono: str, session: aiohttp.ClientSession):
         try:
             data = json.loads(response["text"])
             if data.get("valid"):
-                print(f"  [+] Número VÁLIDO")
-                print(f"      País: {data.get('country_name', 'N/A')} ({data.get('country_code', 'N/A')})")
-                print(f"      Ubicación: {data.get('location', 'N/A')}")
-                print(f"      Operador: {data.get('carrier', 'N/A')}")
+                print(f"  [+] VALID Number")
+                print(f"      Country: {data.get('country_name', 'N/A')} ({data.get('country_code', 'N/A')})")
+                print(f"      Location: {data.get('location', 'N/A')}")
+                print(f"      Carrier: {data.get('carrier', 'N/A')}")
                 return data
             else:
-                print(f"  [-] NumVerify indica que el número NO es válido")
+                print(f"  [-] NumVerify indicates the number is NOT valid")
         except json.JSONDecodeError:
-            print(f"  [-] Error al parsear JSON de NumVerify")
+            print(f"  [-] Error parsing NumVerify JSON")
     return {}
 
 
-async def buscar_social_searcher(telefono: str, session: aiohttp.ClientSession):
+async def search_social_searcher(phone: str, session: aiohttp.ClientSession):
     if not SOCIAL_SEARCHER_KEY:
-        print("\n[!] API Key de Social Searcher no encontrada, omitiendo módulo...")
+        print("\n[!] Social Searcher API Key not found, skipping module...")
         return []
     
-    print(f"\n[*] Buscando menciones en redes con Social Searcher: {telefono}")
+    print(f"\n[*] Searching social media mentions with Social Searcher: {phone}")
     url = "https://www.social-searcher.com/google-social-search/"
-    params = {"q": telefono, "lang": "es"}
+    params = {"q": phone, "lang": "en"}
     headers = {"User-Agent": get_user_agent(), "Accept": "text/html"}
     
     response = await _fetch(session, url, headers=headers, params=params)
-    resultados_ss = []
+    ss_results = []
     
     if response["status"] == 200:
         text = response["text"]
-        menciones = re.findall(r'<a[^>]+class="[^"]*result-link[^"]*"[^>]*>([^<]+)</a>', text)
+        mentions = re.findall(r'<a[^>]+class="[^"]*result-link[^"]*"[^>]*>([^<]+)</a>', text)
         
-        if menciones:
-            print(f"  [+] Menciones encontradas: {len(menciones)}")
-            for mencion in menciones[:10]:
-                print(f"      - {mencion.strip()}")
-                resultados_ss.append(mencion.strip())
+        if mentions:
+            print(f"  [+] Mentions found: {len(mentions)}")
+            for mention in mentions[:10]:
+                print(f"      - {mention.strip()}")
+                ss_results.append(mention.strip())
         else:
-            if telefono in text:
-                print(f"  [+] El número aparece en resultados de Social Searcher")
-                resultados_ss.append("Aparece en Social Searcher Raw Text")
+            if phone in text:
+                print(f"  [+] The number appears in Social Searcher results")
+                ss_results.append("Found in Social Searcher Raw Text")
     
-    return resultados_ss
+    return ss_results
 
 
-async def buscar_phoneinfoga_dorks(telefono: str, pais: str, session: aiohttp.ClientSession):
+async def search_phoneinfoga_dorks(phone: str, country: str, session: aiohttp.ClientSession):
     if not SERPAPI_KEY:
-        print("\n[!] API Key de SerpApi no encontrada, omitiendo módulo de Google Dorks...")
+        print("\n[!] SerpApi API Key not found, skipping Google Dorks module...")
         return []
     
-    print(f"\n[*] Ejecutando Google Dorks estilo PhoneInfoga para: {telefono} (País: {pais})")
-    search_domain = COUNTRY_SEARCH_DOMAINS.get(pais, "google.com")
+    print(f"\n[*] Running PhoneInfoga-style Google Dorks for: {phone} (Country: {country})")
+    search_domain = COUNTRY_SEARCH_DOMAINS.get(country, "google.com")
     dorks = [
-        f'"{telefono}"', f'site:{search_domain} "{telefono}"',
-        f'site:facebook.com "{telefono}"', f'site:instagram.com "{telefono}"'
+        f'"{phone}"', f'site:{search_domain} "{phone}"',
+        f'site:facebook.com "{phone}"', f'site:instagram.com "{phone}"'
     ]
     base_url = "https://serpapi.com/search.json"
-    resultados_dorks = []
+    dork_results = []
     
     for i, dork in enumerate(dorks[:4], 1):
         print(f"\n  [+] Dork #{i}: {dork}")
@@ -133,52 +133,52 @@ async def buscar_phoneinfoga_dorks(telefono: str, pais: str, session: aiohttp.Cl
                 data = json.loads(response["text"])
                 results = data.get("organic_results", [])
                 if results:
-                    print(f"      Resultados encontrados: {len(results)}")
+                    print(f"      Results found: {len(results)}")
                     for result in results:
-                        resultados_dorks.append(result)
-                        print(f"        - {result.get('title', 'Sin título')} | {result.get('link', 'N/A')}")
+                        dork_results.append(result)
+                        print(f"        - {result.get('title', 'No title')} | {result.get('link', 'N/A')}")
             except json.JSONDecodeError:
                 pass
         await asyncio.sleep(1)
         
-    return resultados_dorks
+    return dork_results
 
 
-async def validar_whatsapp_telegram(telefono: str, session: aiohttp.ClientSession):
-    print(f"\n[*] Validando cuentas en WhatsApp y Telegram para: {telefono}")
-    resultados = {"whatsapp": False, "telegram": False}
+async def validate_whatsapp_telegram(phone: str, session: aiohttp.ClientSession):
+    print(f"\n[*] Validating WhatsApp and Telegram accounts for: {phone}")
+    results = {"whatsapp": False, "telegram": False}
     
     # WhatsApp
     print(f"\n  [+] WhatsApp:")
     try:
-        numero_limpio = re.sub(r'\D', '', telefono)
-        wa_url = f"https://wa.me/{numero_limpio}"
+        clean_number = re.sub(r'\D', '', phone)
+        wa_url = f"https://wa.me/{clean_number}"
         response = await _fetch(session, wa_url, headers={"User-Agent": get_user_agent()}, timeout=8)
         if response["status"] == 200 and ("chat" in response["text"].lower() or "whatsapp" in response["text"].lower()):
-            print(f"      [VINCULADA] WhatsApp tiene cuenta para este número")
-            resultados["whatsapp"] = True
+            print(f"      [LINKED] WhatsApp has an account for this number")
+            results["whatsapp"] = True
     except Exception: pass
     
     # Telegram
     print(f"\n  [+] Telegram:")
     try:
-        tg_url = f"https://t.me/{numero_limpio}"
+        tg_url = f"https://t.me/{clean_number}"
         response = await _fetch(session, tg_url, headers={"User-Agent": get_user_agent()}, timeout=8)
         if response["status"] == 200 and "if you have" in response["text"].lower() and "not found" not in response["text"].lower():
-            print(f"      [VINCULADA] Posible cuenta de Telegram vinculada")
-            resultados["telegram"] = True
+            print(f"      [LINKED] Possible linked Telegram account")
+            results["telegram"] = True
     except Exception: pass
     
-    return resultados
+    return results
 
-async def buscar_ignorant(telefono: str, pais: str, session: aiohttp.ClientSession):
-    if not pais or pais.upper() == "UNKNOWN":
+async def search_ignorant(phone: str, country: str, session: aiohttp.ClientSession):
+    if not country or country.upper() == "UNKNOWN":
         return []
 
-    print(f"\n[*] Ejecutando Ignorant (librería oficial) para: {telefono} (País: {pais.upper()})")
+    print(f"\n[*] Running Ignorant (official library) for: {phone} (Country: {country.upper()})")
     from config import PROXIES_LIST, USE_PROXIES
     
-    def _ejecutar_ignorant_en_hilo(target_phone: str, country_code: str, proxies: list) -> list:
+    def _run_ignorant_in_thread(target_phone: str, country_code: str, proxies: list) -> list:
         import trio
         import httpx
         from ignorant.core import import_submodules, get_functions, launch_module
@@ -189,13 +189,13 @@ async def buscar_ignorant(telefono: str, pais: str, session: aiohttp.ClientSessi
             clients = [httpx.AsyncClient(timeout=15, follow_redirects=True)]
             out = []
             
-            async def ejecutar_con_proxy(website, phone, c_code, client, output_list):
+            async def run_with_proxy(website, phone, c_code, client, output_list):
                 try: await launch_module(website, phone, c_code, client, output_list)
                 except Exception: pass
             
             async with trio.open_nursery() as nursery:
                 for i, website in enumerate(websites):
-                    nursery.start_soon(ejecutar_con_proxy, website, target_phone, country_code, clients[0], out)
+                    nursery.start_soon(run_with_proxy, website, target_phone, country_code, clients[0], out)
             
             for client in clients: await client.aclose()
             return sorted(out, key=lambda i: i['name'])
@@ -203,173 +203,173 @@ async def buscar_ignorant(telefono: str, pais: str, session: aiohttp.ClientSessi
         return trio.run(_ignorant_runner)
     
     try:
-        telefono_limpio = telefono.replace("+", "")
+        clean_phone = phone.replace("+", "")
         loop = asyncio.get_event_loop()
         with ThreadPoolExecutor(max_workers=1, thread_name_prefix="ignorant") as executor:
-            resultados = await loop.run_in_executor(
-                executor, _ejecutar_ignorant_en_hilo, telefono_limpio, pais.lower(), []
+            results = await loop.run_in_executor(
+                executor, _run_ignorant_in_thread, clean_phone, country.lower(), []
             )
         
-        vinculadas = []
-        for resultado in resultados:
-            if resultado.get("exists"):
-                print(f"    [✓ VINCULADA] {resultado.get('name', 'Desconocido')}")
-                vinculadas.append(resultado)
-        return vinculadas
+        linked_accounts = []
+        for result in results:
+            if result.get("exists"):
+                print(f"    [✓ LINKED] {result.get('name', 'Unknown')}")
+                linked_accounts.append(result)
+        return linked_accounts
     except Exception as e:
-        print(f"  [!] Error crítico ejecutando Ignorant: {e}")
+        print(f"  [!] Critical error running Ignorant: {e}")
         return []
 
 
-async def investigar_telefono_async(telefono: str):
+async def investigate_phone_async(phone: str):
     """
-    Función asíncrona principal que coordina todas las investigaciones del teléfono.
-    MODIFICADA para recopilar datos de todas las funciones asíncronas y estructurarlas.
+    Main asynchronous function that coordinates all phone investigations.
+    Collects data from all async functions and structures the results.
     """
     print(f"\n{'='*60}")
-    print(f"[+] INICIANDO INVESTIGACIÓN OSINT DE TELÉFONO: {telefono}")
-    print(f"[+] Fecha: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"[+] STARTING PHONE OSINT INVESTIGATION: {phone}")
+    print(f"[+] Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"{'='*60}")
     
     connector = aiohttp.TCPConnector(limit=SEMAPHORE_LIMIT, limit_per_host=5)
     timeout = aiohttp.ClientTimeout(total=120)
     
     report_data = {
-        "objetivo": telefono,
-        "tipo": "telefono",
-        "fecha": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-        "resultados": {}
+        "target": phone,
+        "type": "phone",
+        "date": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        "results": {}
     }
     
     async with aiohttp.ClientSession(connector=connector, timeout=timeout) as session:
-        datos_numverify = await validar_numverify(telefono, session)
-        report_data["resultados"]["numverify"] = datos_numverify or {}
+        numverify_data = await validate_numverify(phone, session)
+        report_data["results"]["numverify"] = numverify_data or {}
         
-        pais = datos_numverify.get("country_code", "UNKNOWN") if datos_numverify else "UNKNOWN"
+        country = numverify_data.get("country_code", "UNKNOWN") if numverify_data else "UNKNOWN"
         
-        report_data["resultados"]["social_searcher"] = await buscar_social_searcher(telefono, session) or []
-        report_data["resultados"]["google_dorks"] = await buscar_phoneinfoga_dorks(telefono, pais, session) or []
-        report_data["resultados"]["whatsapp_telegram"] = await validar_whatsapp_telegram(telefono, session) or {}
-        report_data["resultados"]["ignorant"] = await buscar_ignorant(telefono, pais, session) or []
+        report_data["results"]["social_searcher"] = await search_social_searcher(phone, session) or []
+        report_data["results"]["google_dorks"] = await search_phoneinfoga_dorks(phone, country, session) or []
+        report_data["results"]["whatsapp_telegram"] = await validate_whatsapp_telegram(phone, session) or {}
+        report_data["results"]["ignorant"] = await search_ignorant(phone, country, session) or []
 
     print(f"\n{'='*60}")
-    print(f"[+] INVESTIGACIÓN DE TELÉFONO COMPLETADA")
+    print(f"[+] PHONE INVESTIGATION COMPLETED")
     print(f"{'='*60}")
     
     return report_data
 
 
-def guardar_csv_telefono(data: dict, folder_path: str):
-    """Aplana el diccionario de resultados del teléfono para exportarlo como CSV."""
+def save_phone_csv(data: dict, folder_path: str):
+    """Flattens the phone results dictionary to export it as CSV."""
     csv_path = os.path.join(folder_path, 'report.csv')
     with open(csv_path, 'w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
-        writer.writerow(["Módulo", "Dato Principal", "Detalles Extras"])
+        writer.writerow(["Module", "Primary Data", "Extra Details"])
         
-        resultados = data.get("resultados", {})
+        results = data.get("results", {})
         
         # NumVerify
-        num = resultados.get("numverify", {})
+        num = results.get("numverify", {})
         if num:
-            writer.writerow(["NumVerify", "País", num.get("country_name", "N/A")])
-            writer.writerow(["NumVerify", "Operador", num.get("carrier", "N/A")])
-            writer.writerow(["NumVerify", "Tipo de Línea", num.get("line_type", "N/A")])
+            writer.writerow(["NumVerify", "Country", num.get("country_name", "N/A")])
+            writer.writerow(["NumVerify", "Carrier", num.get("carrier", "N/A")])
+            writer.writerow(["NumVerify", "Line Type", num.get("line_type", "N/A")])
             
-        # Redes Mensajería
-        wa_tg = resultados.get("whatsapp_telegram", {})
+        # Messaging Platforms
+        wa_tg = results.get("whatsapp_telegram", {})
         if wa_tg:
-            writer.writerow(["Mensajería", "WhatsApp Vinculado", str(wa_tg.get("whatsapp", False))])
-            writer.writerow(["Mensajería", "Telegram Vinculado", str(wa_tg.get("telegram", False))])
+            writer.writerow(["Messaging", "WhatsApp Linked", str(wa_tg.get("whatsapp", False))])
+            writer.writerow(["Messaging", "Telegram Linked", str(wa_tg.get("telegram", False))])
             
         # Ignorant
-        for i in resultados.get("ignorant", []):
-            writer.writerow(["Cuenta Vinculada", i.get("name", "N/A"), i.get("domain", "N/A")])
+        for i in results.get("ignorant", []):
+            writer.writerow(["Linked Account", i.get("name", "N/A"), i.get("domain", "N/A")])
             
         # Dorks
-        for d in resultados.get("google_dorks", []):
+        for d in results.get("google_dorks", []):
             writer.writerow(["Google Search", d.get("title", "N/A"), d.get("link", "N/A")])
 
 
-def investigar_telefono(telefono: str):
-    from utils.validators import validar_telefono_e164, normalizar_telefono
+def investigate_phone(phone: str):
+    from utils.validators import validate_phone_e164, normalize_phone
     from utils.logger import setup_dual_logger
     
-    print(f"[*] Validando teléfono: {telefono}")
-    telefono_normalizado = normalizar_telefono(telefono)
+    print(f"[*] Validating phone: {phone}")
+    normalized_phone = normalize_phone(phone)
     
-    if not telefono_normalizado or not validar_telefono_e164(telefono_normalizado):
-        print(f"[!] El teléfono NO tiene formato E.164 válido. Abortando.")
+    if not normalized_phone or not validate_phone_e164(normalized_phone):
+        print(f"[!] The phone number does NOT have a valid E.164 format. Aborting.")
         return
     
-    # MODIFICACIÓN: Desempaquetar instancia del logger y la ruta de la carpeta
-    logger, folder_path = setup_dual_logger(telefono_normalizado)
+    # Unpack logger instance and folder path
+    logger, folder_path = setup_dual_logger(normalized_phone)
     
     try:
-        report_data = asyncio.run(investigar_telefono_async(telefono_normalizado))
+        report_data = asyncio.run(investigate_phone_async(normalized_phone))
         
-        # Guardado en JSON
+        # Save as JSON
         json_path = os.path.join(folder_path, 'report.json')
         with open(json_path, 'w', encoding='utf-8') as f:
             json.dump(report_data, f, indent=4, ensure_ascii=False)
             
-        # Guardado en CSV (Flattening)
-        guardar_csv_telefono(report_data, folder_path)
+        # Save as CSV (Flattening)
+        save_phone_csv(report_data, folder_path)
             
     except KeyboardInterrupt:
-        print("\n[!] Investigación interrumpida por el usuario")
+        print("\n[!] Investigation interrupted by user")
     except Exception as e:
-        print(f"\n[!] Error crítico en la investigación: {e}")
+        print(f"\n[!] Critical error during investigation: {e}")
     finally:
         logger.close()
-        print(f"\n[+] Resultados guardados exitosamente en: {folder_path}")
-        print(f"    Archivos generados: report.txt, report.json, report.csv")
+        print(f"\n[+] Results successfully saved to: {folder_path}")
+        print(f"    Generated files: report.txt, report.json, report.csv")
 
 
 class PhoneEnginePlugin(BasePlugin):
     
     @property
     def menu_name(self) -> str:
-        return "OSINT a Números Telefónicos"
+        return "Phone Number OSINT"
 
     @property
     def input_prompt(self) -> str:
-        return "Introduce el número telefónico en formato E.164\n   (Ej: +34666777888, +15551234567) (Ctrl+C para cancelar)"
+        return "Enter the phone number in E.164 format\n   (e.g., +34666777888, +15551234567) (Ctrl+C to cancel)"
 
     def normalize_input(self, target: str) -> str:
-        from utils.validators import normalizar_telefono
-        return normalizar_telefono(target)
+        from utils.validators import normalize_phone
+        return normalize_phone(target)
 
     def validate_input(self, target: str) -> bool:
-        from utils.validators import validar_telefono_e164
-        print(f"[*] Validando teléfono: {target}")
-        # Si la normalización falló, llegará vacío.
-        return bool(target and validar_telefono_e164(target))
+        from utils.validators import validate_phone_e164
+        print(f"[*] Validating phone: {target}")
+        # If normalization failed, target will arrive empty.
+        return bool(target and validate_phone_e164(target))
 
     async def run_async(self, target: str, session: aiohttp.ClientSession) -> Dict[str, Any]:
         print(f"\n{'='*60}")
-        print(f"[+] INICIANDO INVESTIGACIÓN OSINT DE TELÉFONO: {target}")
-        print(f"[+] Fecha: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"[+] STARTING PHONE OSINT INVESTIGATION: {target}")
+        print(f"[+] Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         print(f"{'='*60}")
         
         report_data = {
-            "objetivo": target,
-            "tipo": "telefono",
-            "fecha": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            "resultados": {}
+            "target": target,
+            "type": "phone",
+            "date": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            "results": {}
         }
         
-        datos_numverify = await validar_numverify(target, session)
-        report_data["resultados"]["numverify"] = datos_numverify or {}
+        numverify_data = await validate_numverify(target, session)
+        report_data["results"]["numverify"] = numverify_data or {}
         
-        pais = datos_numverify.get("country_code", "UNKNOWN") if datos_numverify else "UNKNOWN"
+        country = numverify_data.get("country_code", "UNKNOWN") if numverify_data else "UNKNOWN"
         
-        report_data["resultados"]["social_searcher"] = await buscar_social_searcher(target, session) or []
-        report_data["resultados"]["google_dorks"] = await buscar_phoneinfoga_dorks(target, pais, session) or []
-        report_data["resultados"]["whatsapp_telegram"] = await validar_whatsapp_telegram(target, session) or {}
-        report_data["resultados"]["ignorant"] = await buscar_ignorant(target, pais, session) or []
+        report_data["results"]["social_searcher"] = await search_social_searcher(target, session) or []
+        report_data["results"]["google_dorks"] = await search_phoneinfoga_dorks(target, country, session) or []
+        report_data["results"]["whatsapp_telegram"] = await validate_whatsapp_telegram(target, session) or {}
+        report_data["results"]["ignorant"] = await search_ignorant(target, country, session) or []
 
         print(f"\n{'='*60}")
-        print(f"[+] INVESTIGACIÓN DE TELÉFONO COMPLETADA")
+        print(f"[+] PHONE INVESTIGATION COMPLETED")
         print(f"{'='*60}")
         
         return report_data
@@ -378,23 +378,23 @@ class PhoneEnginePlugin(BasePlugin):
         csv_path = os.path.join(folder_path, 'report.csv')
         with open(csv_path, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
-            writer.writerow(["Módulo", "Dato Principal", "Detalles Extras"])
+            writer.writerow(["Module", "Primary Data", "Extra Details"])
             
-            resultados = data.get("resultados", {})
+            results = data.get("results", {})
             
-            num = resultados.get("numverify", {})
+            num = results.get("numverify", {})
             if num:
-                writer.writerow(["NumVerify", "País", num.get("country_name", "N/A")])
-                writer.writerow(["NumVerify", "Operador", num.get("carrier", "N/A")])
-                writer.writerow(["NumVerify", "Tipo de Línea", num.get("line_type", "N/A")])
+                writer.writerow(["NumVerify", "Country", num.get("country_name", "N/A")])
+                writer.writerow(["NumVerify", "Carrier", num.get("carrier", "N/A")])
+                writer.writerow(["NumVerify", "Line Type", num.get("line_type", "N/A")])
                 
-            wa_tg = resultados.get("whatsapp_telegram", {})
+            wa_tg = results.get("whatsapp_telegram", {})
             if wa_tg:
-                writer.writerow(["Mensajería", "WhatsApp Vinculado", str(wa_tg.get("whatsapp", False))])
-                writer.writerow(["Mensajería", "Telegram Vinculado", str(wa_tg.get("telegram", False))])
+                writer.writerow(["Messaging", "WhatsApp Linked", str(wa_tg.get("whatsapp", False))])
+                writer.writerow(["Messaging", "Telegram Linked", str(wa_tg.get("telegram", False))])
                 
-            for i in resultados.get("ignorant", []):
-                writer.writerow(["Cuenta Vinculada", i.get("name", "N/A"), i.get("domain", "N/A")])
+            for i in results.get("ignorant", []):
+                writer.writerow(["Linked Account", i.get("name", "N/A"), i.get("domain", "N/A")])
                 
-            for d in resultados.get("google_dorks", []):
+            for d in results.get("google_dorks", []):
                 writer.writerow(["Google Search", d.get("title", "N/A"), d.get("link", "N/A")])

@@ -5,56 +5,56 @@ from datetime import datetime
 
 class TeeLogger:
     """
-    Clase que duplica la salida: consola (con colores) + archivo de log (limpio y ordenado).
-    Intercepta sys.stdout para capturar de forma segura la salida de los hilos/tareas asíncronas.
+    Class that duplicates output: console (with colors) + log file (clean and structured).
+    Intercepts sys.stdout to safely capture output from threads/async tasks.
     """
     
     def __init__(self, filepath):
-        """Inicializa el Dual Logger."""
-        self.terminal = sys.__stdout__  # Terminal nativa
+        """Initializes the Dual Logger."""
+        self.terminal = sys.__stdout__  # Native terminal
         self.filepath = filepath
         self.log_file = None
-        self.at_start_of_line = True  # Flag para rastrear saltos de línea reales
+        self.at_start_of_line = True  # Flag to track real line breaks
         
-        # Regex para remover códigos de escape ANSI
+        # Regex to strip ANSI escape codes
         self.ansi_cleaner = re.compile(r'\x1b\[[0-9;]*[mK]')
         
         self._open_file()
         
-        # Parchear sys.stdout
+        # Patch sys.stdout
         self._original_stdout = sys.stdout
         sys.stdout = self
     
     def _open_file(self):
-        """Abre el archivo de log en modo append."""
+        """Opens the log file in append mode."""
         try:
             os.makedirs(os.path.dirname(self.filepath), exist_ok=True)
             self.log_file = open(self.filepath, "a", encoding="utf-8")
         except (IOError, OSError) as e:
-            self.terminal.write(f"\033[91m[!] Error al abrir archivo de log: {e}\033[0m\n")
+            self.terminal.write(f"\033[91m[!] Error opening log file: {e}\033[0m\n")
             self.log_file = None
     
     def write(self, message):
-        """Escribe en terminal (con colores) y en archivo (sanitizado y con timestamps correctos)."""
+        """Writes to terminal (with colors) and to file (sanitized with accurate timestamps)."""
         if not message:
             return
 
-        # 1. Escribir siempre el mensaje crudo (con colores ANSI) a la terminal
+        # 1. Always write the raw message (with ANSI colors) to the terminal
         try:
             self.terminal.write(message)
         except Exception:
             pass
         
-        # 2. Procesar y escribir el mensaje sanitizado al archivo de texto
+        # 2. Process and write the sanitized message to the text file
         if self.log_file:
             try:
-                # Quitar los códigos de color ANSI
+                # Strip ANSI color codes
                 clean_message = self.ansi_cleaner.sub('', message)
                 
-                # Procesar carácter por carácter o fragmento para ubicar los timestamps correctamente
+                # Process chunk by chunk to place timestamps accurately
                 lines = clean_message.split('\n')
                 for i, line in enumerate(lines):
-                    # Si es un fragmento intermedio debido a un split por '\n'
+                    # If this is a subsequent chunk from splitting by '\n'
                     if i > 0:
                         self.log_file.write('\n')
                         self.at_start_of_line = True
@@ -71,7 +71,7 @@ class TeeLogger:
                 pass
     
     def flush(self):
-        """Sincroniza los buffers de salida."""
+        """Flushes output buffers."""
         try:
             self.terminal.flush()
         except Exception:
@@ -83,47 +83,47 @@ class TeeLogger:
                 pass
     
     def close(self):
-        """Restaura sys.stdout y cierra el archivo de forma segura."""
+        """Restores sys.stdout and safely closes the file."""
         sys.stdout = self._original_stdout
         if self.log_file:
             self.log_file.close()
             self.log_file = None
     
     def __del__(self):
-        """Asegura el cierre del archivo al destruir el objeto."""
+        """Ensures the file is closed when the object is destroyed."""
         if hasattr(self, 'log_file') and self.log_file:
             self.close()
 
 
 def setup_dual_logger(target_name):
     """
-    Configura el Dual Logger aplicando los estilos ANSI iniciales.
-    MODIFICACIÓN: Crea una subcarpeta única por objetivo y tiempo, 
-    retornando la instancia del logger y la ruta del directorio base.
+    Configures the Dual Logger with initial ANSI styling.
+    Creates a unique subfolder per target and timestamp,
+    returning the logger instance and the base directory path.
     """
     from config import RESULTS_FOLDER
     from utils.colors import CYAN, BOLD, RESET
     
-    # Formato de carpeta solicitado: YYYY-MM-DD_HH-MM-SS
+    # Requested folder format: YYYY-MM-DD_HH-MM-SS
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    # Sanitizar target_name para nombres de carpeta seguros
+    # Sanitize target_name for safe folder names
     safe_target = target_name.replace("+", "plus").replace("@", "_at_")
     
-    # Construir ruta de carpeta única
+    # Build unique folder path
     folder_name = f"{safe_target}_{timestamp}"
     folder_path = os.path.join(RESULTS_FOLDER, folder_name)
     
-    # Crear directorio maestro para esta auditoría
+    # Create master directory for this audit
     os.makedirs(folder_path, exist_ok=True)
     
-    # El archivo de log de texto base
+    # Base text log file
     filepath = os.path.join(folder_path, "report.txt")
     
-    sys.stdout.write(f"\n{CYAN}{BOLD}[+] Iniciando Dual Logger -> Directorio: {folder_path}{RESET}\n")
+    sys.stdout.write(f"\n{CYAN}{BOLD}[+] Starting Dual Logger -> Directory: {folder_path}{RESET}\n")
     sys.stdout.write(f"{CYAN}" + "=" * 60 + f"{RESET}\n")
-    sys.stdout.write(f"{CYAN}{BOLD}[+] Objetivo:{RESET} {target_name}\n")
-    sys.stdout.write(f"{CYAN}{BOLD}[+] Fecha:{RESET} {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    sys.stdout.write(f"{CYAN}{BOLD}[+] Target:{RESET} {target_name}\n")
+    sys.stdout.write(f"{CYAN}{BOLD}[+] Date:{RESET} {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
     sys.stdout.write(f"{CYAN}" + "=" * 60 + f"{RESET}\n\n")
     
-    # Retornar tupla para posibilitar el guardado de CSV y JSON post-análisis
+    # Return tuple to enable post-analysis CSV and JSON export
     return TeeLogger(filepath), folder_path

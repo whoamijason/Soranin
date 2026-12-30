@@ -1,11 +1,11 @@
 """
 config.py
-Carga centralizada de variables de entorno desde .env
+Centralized loading of environment variables from .env
 """
 import os
 from dotenv import load_dotenv
 
-# Cargar variables desde .env
+# Load variables from .env
 load_dotenv()
 
 # API Keys
@@ -17,8 +17,8 @@ SOCIAL_SEARCHER_KEY = os.getenv("SOCIAL_SEARCHER_KEY")
 DEHASHED_KEY = os.getenv("DEHASHED_KEY")
 DEHASHED_EMAIL = os.getenv("DEHASHED_EMAIL")
 
-# Configuración General
-RESULTS_FOLDER = "Resultados"
+# General Configuration
+RESULTS_FOLDER = "Results"
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
@@ -30,35 +30,35 @@ USER_AGENTS = [
 ]
 
 # ============================================
-# CONFIGURACIÓN DE PROXIES
+# PROXY CONFIGURATION
 # ============================================
-# Lista de proxies en formato: protocolo://usuario:password@host:puerto
-# Ejemplos:
+# List of proxies in format: protocol://user:password@host:port
+# Examples:
 #   - "http://proxy1.example.com:8080"
 #   - "http://user:pass@proxy2.example.com:3128"
 #   - "socks5://user:pass@proxy3.example.com:1080"
 
 PROXIES_LIST = [
-    # Agrega tus proxies aquí (uno por línea)
+    # Add your proxies here (one per line)
     # "http://user:pass@proxy1.example.com:8080",
     # "http://user:pass@proxy2.example.com:8080",
     # "socks5://user:pass@proxy3.example.com:1080",
 ]
 
-# Si no hay proxies configurados, usar conexión directa
+# If no proxies are configured, use a direct connection
 USE_PROXIES = len(PROXIES_LIST) > 0
 
 def get_user_agent():
-    """Retorna un User-Agent aleatorio de la lista."""
+    """Returns a random User-Agent from the list."""
     import random
     return random.choice(USER_AGENTS)
 
 def validate_environment():
-    """Valida que al menos las APIs críticas estén configuradas."""
+    """Validates that at least the critical APIs are configured."""
     warnings = []
     if not HIBP_API_KEY:
-        warnings.append("HIBP_API_KEY no configurada")
+        warnings.append("HIBP_API_KEY not configured")
     if not SERPAPI_KEY:
-        warnings.append("SERPAPI_KEY no configurada (los Google Dorks no funcionarán)")
+        warnings.append("SERPAPI_KEY not configured (Google Dorks will not work)")
     return warnings
 

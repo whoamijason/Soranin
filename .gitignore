@@ -1,0 +1,88 @@
+# ============================================
+# Security & Environment Secrets
+# ============================================
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+proxies.txt
+proxies.json
+
+# ============================================
+# OSINT Investigation Output & Logs
+# ============================================
+Results/
+results/
+logs/
+*.log
+
+# ============================================
+# Python Bytecode & Caches
+# ============================================
+__pycache__/
+*.py[codz]
+*$py.class
+*.so
+.Python
+
+# ============================================
+# Virtual Environments
+# ============================================
+venv/
+.venv/
+env/
+ENV/
+venv.bak/
+env.bak/
+
+# ============================================
+# Packaging & Distribution
+# ============================================
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+wheels/
+share/python-wheels/
+*.egg-info/
+*.egg
+.installed.cfg
+
+# ============================================
+# Testing, Coverage & Linters
+# ============================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.cache/
+
+# ============================================
+# IDEs & Editors
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ============================================
+# Operating System Files
+# ============================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.Trash-*
